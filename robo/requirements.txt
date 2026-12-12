@@ -1,0 +1,10 @@
+requests
+beautifulsoup4
+selenium
+pyautogui
+pandas
+openpyxl
+PyMuPDF
+aiohttp
+tenacity
+python-dotenv
