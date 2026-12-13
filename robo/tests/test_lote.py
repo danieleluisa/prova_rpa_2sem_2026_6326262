@@ -4,6 +4,14 @@ from modules.lote import (
     decidir_status,
     normalizar_data,
     normalizar_valor,
+    processar_lote,
+    validar_cnpj,
+)
+
+from modules.lote import (
+    decidir_status,
+    normalizar_data,
+    normalizar_valor,
     validar_cnpj,
 )
 
@@ -81,3 +89,47 @@ def test_decidir_status_erro_critico():
         Decimal("10000"),
         Decimal("5000"),
     ) == "ERRO_CRITICO"
+
+def test_processar_lote_interrompe_apos_erro_critico():
+    linhas = [
+
+
+                {
+            "id_pagamento": "PG-0001",
+            "cnpj_fornecedor": "11.222.333/0001-81",
+            "valor": "100,00",
+            "vencimento": "25/12/2026",
+        },
+        {
+            "id_pagamento": "PG-0002",
+            "cnpj_fornecedor": "11.222.333/0001-81",
+            "valor": "-50,00",
+            "vencimento": "26/12/2026",
+        },
+        {
+            "id_pagamento": "PG-0003",
+            "cnpj_fornecedor": "11.222.333/0001-81",
+            "valor": "200,00",
+            "vencimento": "27/12/2026",
+        },
+    ]
+
+    fornecedores = {
+        "11222333000181": {
+            "razao_social": "Fornecedor Teste",
+            "categoria": "Tecnologia",
+            "email": "teste@example.com",
+            "moeda": "BRL",
+        }
+    }
+
+    resultados = processar_lote(
+        linhas,
+        fornecedores,
+        Decimal("10000"),
+        Decimal("5000"),
+    )
+
+    assert resultados[0]["status"] == "APROVADO"
+    assert resultados[1]["status"] == "ERRO_CRITICO"
+    assert resultados[2]["status"] == "NAO_PROCESSADO"
