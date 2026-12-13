@@ -174,6 +174,7 @@ def processar_lote(
     fornecedores: dict[str, dict[str, str]],
     limite_alcada: Decimal,
     limite_marketing: Decimal,
+    logger=None,
 ) -> list[dict[str, str]]:
     resultados = []
     interrompido = False
@@ -188,6 +189,13 @@ def processar_lote(
                 "status": "NAO_PROCESSADO",
             }
             resultados.append(resultado)
+
+            if logger:
+                logger.info(
+                    "Pagamento %s: NAO_PROCESSADO",
+                    resultado["id_pagamento"],
+                )
+
             continue
 
         try:
@@ -207,6 +215,28 @@ def processar_lote(
             }
 
         resultados.append(resultado)
+
+        if logger:
+            if resultado["status"] == "ERRO_CRITICO":
+                logger.error(
+                    "Pagamento %s: ERRO_CRITICO",
+                    resultado["id_pagamento"],
+                )
+            elif resultado["status"] in {
+                "AUDITORIA",
+                "REJEITADO_CADASTRO",
+            }:
+                logger.warning(
+                    "Pagamento %s: %s",
+                    resultado["id_pagamento"],
+                    resultado["status"],
+                )
+            else:
+                logger.info(
+                    "Pagamento %s: %s",
+                    resultado["id_pagamento"],
+                    resultado["status"],
+                )
 
         if resultado["status"] == "ERRO_CRITICO":
             interrompido = True
@@ -242,6 +272,7 @@ def executar_lotes(
     caminho_saida: Path,
     limite_alcada: Decimal,
     limite_marketing: Decimal,
+    logger=None,
 ) -> list[dict[str, str]]:
     fornecedores = carregar_fornecedores(caminho_fornecedores)
     resultados = []
@@ -255,6 +286,7 @@ def executar_lotes(
                 fornecedores,
                 limite_alcada,
                 limite_marketing,
+                logger,
             )
         )
 
