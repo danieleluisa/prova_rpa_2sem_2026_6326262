@@ -184,8 +184,8 @@ def processar_lote(
             resultado = {
                 "id_pagamento": linha["id_pagamento"],
                 "cnpj_fornecedor": linha["cnpj_fornecedor"],
-                "valor": linha["valor"],
-                "vencimento": linha["vencimento"],
+                "valor": f"{normalizar_valor(linha['valor']):.2f}",
+                "vencimento": normalizar_data(linha["vencimento"]),
                 "status": "NAO_PROCESSADO",
             }
             resultados.append(resultado)
@@ -199,6 +199,7 @@ def processar_lote(
             continue
 
         try:
+            resultado = processar_linha
             resultado = processar_linha(
                 linha,
                 fornecedores,
