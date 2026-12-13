@@ -274,22 +274,40 @@ def executar_lotes(
     limite_marketing: Decimal,
     logger=None,
 ) -> list[dict[str, str]]:
-    fornecedores = carregar_fornecedores(caminho_fornecedores)
     resultados = []
 
-    for numero in range(1, 4):
-        caminho_lote = pasta_dados / f"lote_{numero:02d}.csv"
-        linhas = ler_lote(caminho_lote)
-        resultados.extend(
-            processar_lote(
-                linhas,
-                fornecedores,
-                limite_alcada,
-                limite_marketing,
-                logger,
+    if logger:
+        logger.info("Inicio do processamento dos lotes")
+
+    try:
+        fornecedores = carregar_fornecedores(caminho_fornecedores)
+
+        for numero in range(1, 4):
+            caminho_lote = pasta_dados / f"lote_{numero:02d}.csv"
+
+            if logger:
+                logger.info("Inicio do lote %02d", numero)
+
+            linhas = ler_lote(caminho_lote)
+
+            resultados.extend(
+                processar_lote(
+                    linhas,
+                    fornecedores,
+                    limite_alcada,
+                    limite_marketing,
+                    logger,
+                )
             )
-        )
 
-    salvar_resultado(resultados, caminho_saida)
+        salvar_resultado(resultados, caminho_saida)
+        return resultados
 
-    return resultados
+    except (OSError, ValueError) as exc:
+        if logger:
+            logger.error("Falha no processamento dos lotes: %s", exc)
+        return resultados
+
+    finally:
+        if logger:
+            logger.info("Fim da tentativa de processamento dos lotes")
