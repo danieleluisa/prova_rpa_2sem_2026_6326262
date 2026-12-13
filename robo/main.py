@@ -1,7 +1,9 @@
+from modules.erp import enviar_pagamentos
 import argparse
 from decimal import Decimal
 from pathlib import Path
 from config.settings import carregar_configuracao, configuracao_segura
+from modules.catalogo import coletar_catalogo, salvar_catalogo
 from modules.desktop import processar_pagamentos
 from modules.lote import executar_lotes
 from modules.logger import configurar_logger
@@ -45,6 +47,41 @@ def main() -> int:
 
             return 0
 
+        if args.comando == "erp":
+            config = carregar_configuracao()
+            logger = configurar_logger(Path("saida"))
+
+            resultados = executar_lotes(
+                Path("../dados/lotes"),
+                Path("../dados/fornecedores.xlsx"),
+                Path("saida/lote_resultado.csv"),
+                Decimal(str(config.limite_alcada)),
+                Decimal(str(config.limite_marketing)),
+                logger,
+            )
+
+            enviados = enviar_pagamentos(
+                resultados,
+                config.erp_url,
+                config.erp_token,
+                logger,
+            )
+
+            print("Resultados enviados:", len(enviados))
+
+            return 0
+
+        if args.comando == "catalogo":
+            url_base = "http://localhost:8000/catalogo/"
+            user_agent = "ContaFacilBot/1.0"
+
+            produtos = coletar_catalogo(url_base, user_agent)
+            salvar_catalogo(produtos, Path("saida/catalogo.csv"))
+
+            print(f"Produtos coletados: {len(produtos)}")
+
+            return 0
+
         if args.comando == "desktop":
             config = carregar_configuracao()
             logger = configurar_logger(Path("saida"))
@@ -57,7 +94,7 @@ def main() -> int:
                 logger,
                 )
             processar_pagamentos(resultados)
-            
+
             return 0
 
         if args.comando == "lote":
