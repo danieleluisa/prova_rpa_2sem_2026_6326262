@@ -1,5 +1,5 @@
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -98,3 +98,23 @@ def carregar_configuracao() -> Settings:
 
         ra=os.getenv("RA", ""),
     )
+
+
+def configuracao_segura(config: Settings) -> dict[str, object]:
+    campos_sensiveis = {
+        "portal_senha",
+        "erp_token",
+        "smtp_senha",
+    }
+
+    resultado = {}
+
+    for campo in fields(config):
+        valor = getattr(config, campo.name)
+
+        if campo.name in campos_sensiveis and valor:
+            valor = "****"
+
+        resultado[campo.name] = valor
+
+    return resultado
