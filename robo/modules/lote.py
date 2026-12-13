@@ -212,3 +212,52 @@ def processar_lote(
             interrompido = True
 
     return resultados
+
+def salvar_resultado(
+    resultados: list[dict[str, str]],
+    caminho: Path,
+) -> None:
+    colunas = [
+        "id_pagamento",
+        "cnpj_fornecedor",
+        "valor",
+        "vencimento",
+        "status",
+    ]
+
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+
+    with caminho.open("w", encoding="utf-8-sig", newline="") as arquivo:
+        escritor = csv.DictWriter(
+            arquivo,
+            fieldnames=colunas,
+            delimiter=";",
+        )
+        escritor.writeheader()
+        escritor.writerows(resultados)
+
+def executar_lotes(
+    pasta_dados: Path,
+    caminho_fornecedores: Path,
+    caminho_saida: Path,
+    limite_alcada: Decimal,
+    limite_marketing: Decimal,
+) -> list[dict[str, str]]:
+    fornecedores = carregar_fornecedores(caminho_fornecedores)
+    resultados = []
+
+    for numero in range(1, 4):
+        caminho_lote = pasta_dados / f"lote_{numero:02d}.csv"
+        linhas = ler_lote(caminho_lote)
+        resultados.extend(
+            processar_lote(
+                linhas,
+                fornecedores,
+                limite_alcada,
+                limite_marketing,
+            )
+        )
+
+    salvar_resultado(resultados, caminho_saida)
+
+    return resultados
