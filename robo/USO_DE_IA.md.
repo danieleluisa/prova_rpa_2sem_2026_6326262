@@ -1,0 +1,19 @@
+Ferramenta	ChatGPT, modelo GPT-6
+Depuração	Dúvidas sobre erros Python, imports, indentação e testes
+Desktop	Orientações sobre duplicidade, campos e formatação de valores
+API ERP	ajuda fornecida para tratamento de erros
+Integração	Trechos fornecidos para conectar os módulos ao main.py
+ o que eu aproveitei do uso de IA 
+- Corrigir erros de indentação e importação em Python.
+- Interpretar mensagens de erro do terminal.
+- Executar e interpretar os testes com pytest.
+- Configurar variáveis de ambiente.
+- Identificar seletores HTML do catálogo.
+- Testar o funcionamento do servidor local.
+- Utilizar Git para commits, push e criação da Pull Request.
+- Interpretar os requisitos do enunciado e organizar a entrega.
+
+declarado como incompleto
+- O CSV do catálogo foi gerado com separador e nome de coluna diferentes dos exigidos.
+- A integração ERP foi feita inicialmente com dados dos pagamentos, enquanto a prova exige dados das faturas.
+- Portal, PDFs, e-mail, concorrência e retomada não foram concluídos.
