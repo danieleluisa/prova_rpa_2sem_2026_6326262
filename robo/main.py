@@ -1,8 +1,8 @@
 import argparse
 from decimal import Decimal
 from pathlib import Path
-
 from config.settings import carregar_configuracao, configuracao_segura
+from modules.desktop import processar_pagamentos
 from modules.lote import executar_lotes
 from modules.logger import configurar_logger
 
@@ -43,6 +43,21 @@ def main() -> int:
             for nome, valor in configuracao_segura(config).items():
                 print(f"{nome}: {valor}")
 
+            return 0
+
+        if args.comando == "desktop":
+            config = carregar_configuracao()
+            logger = configurar_logger(Path("saida"))
+            resultados = executar_lotes(
+                Path("../dados/lotes"),
+                Path("../dados/fornecedores.xlsx"),
+                Path("saida/lote_resultado.csv"),
+                Decimal(str(config.limite_alcada)),
+                Decimal(str(config.limite_marketing)),
+                logger,
+                )
+            processar_pagamentos(resultados)
+            
             return 0
 
         if args.comando == "lote":
